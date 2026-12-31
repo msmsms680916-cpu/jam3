@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>재고119 관리자</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* =========================================================
+ * 1. 기본
+ * ========================================================= */
+:root{
+  --navy:#1e3a8a; --blue:#2246a6; --blue-s:#eef3ff; --red:#e8322c; --red-s:#fff0ef;
+  --green:#12a26b; --green-s:#e7f7ef; --amber:#b45309; --amber-s:#fff7e6; --org:#ea580c; --org-s:#fff3eb; --vi:#7c3aed; --vi-s:#f3effe;
+  --ink:#191f28; --sub:#4e5968; --mute:#8b95a1; --line:#e5e8eb; --soft:#f4f6f8; --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:var(--soft);color:var(--ink);font-size:15px;line-height:1.5;letter-spacing:-.2px}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* =========================================================
+ * 2. 틀: 위 헤더 고정, 아래만 스크롤
+ * ========================================================= */
+.app{display:flex;flex-direction:column;height:100%}
+.top{flex:none;background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff}
+.top .in{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
+.top img{height:34px}
+.top h1{font-size:17px;font-weight:800;white-space:nowrap}
+.top .sp{flex:1}
+.top a,.top button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:14px;white-space:nowrap}
+.tabs{flex:none;background:#fff;border-bottom:1px solid var(--line)}
+.tabs .in{max-width:1120px;margin:0 auto;padding:0 12px;display:flex;gap:4px;overflow-x:auto}
+.tabs button{height:50px;padding:0 14px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.on{color:var(--blue);border-color:var(--blue)}
+.tabs em{font-style:normal;margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--red);color:#fff;font-size:12px}
+main{flex:1;overflow-y:auto}
+.pg{max-width:1120px;margin:0 auto;padding:20px 20px 60px}
+
+/* =========================================================
+ * 3. 부품
+ * ========================================================= */
+.h2{font-size:17px;font-weight:800;margin:0 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi div{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.kpi b{display:block;font-size:28px;font-weight:800}
+.kpi small{color:var(--sub);font-size:13px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+.bar .sp{flex:1}
+.search{height:42px;min-width:220px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pills button{height:36px;padding:0 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:700;color:var(--sub);font-size:14px}
+.pills button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 16px;border-radius:10px;font-weight:700;white-space:nowrap}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.org{background:var(--org);color:#fff}
+.btn.vi{background:var(--vi);color:#fff}
+.btn.gry{background:#eef0f3;color:var(--ink)}
+.btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:8px}
+.btn.line{border:1px solid var(--line);background:#fff}
+.btn.dng{color:var(--red);border:1px solid #f5c2c0;background:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.bdg{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700;background:#eef0f3;color:var(--sub);white-space:nowrap}
+.bdg.g{background:var(--green-s);color:var(--green)}
+.bdg.b{background:var(--blue-s);color:var(--blue)}
+.bdg.r{background:var(--red-s);color:var(--red)}
+.bdg.a{background:var(--amber-s);color:var(--amber)}
+.bdg.o{background:var(--org-s);color:var(--org)}
+.bdg.v{background:var(--vi-s);color:var(--vi)}
+.emp{padding:40px 10px;text-align:center;color:var(--mute)}
+.note{color:var(--mute);font-size:13px}
+
+/* 목록 줄 */
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center}
+.row .th{width:64px;height:64px;border-radius:10px;background:var(--soft) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:12px}
+.row .tg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.row h3{font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .mt{color:var(--sub);font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .ac{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.row.off{opacity:.6}
+.log{display:flex;flex-direction:column}
+.log div{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--sub)}
+.log div:last-child{border:0}
+.log b{color:var(--ink)}
+
+/* 입력 칸 */
+.frm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.fl{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fl.w{grid-column:1/-1}
+.fl>b{font-size:14px;font-weight:700}
+.fl>b em{color:var(--red);font-style:normal}
+.fl>b small{margin-left:6px;color:var(--mute);font-weight:500;font-size:12px}
+.fl input,.fl select,.fl textarea{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%}
+.fl textarea{height:160px;padding:10px 12px;resize:vertical}
+.fl input:focus,.fl select:focus,.fl textarea:focus,.search:focus{outline:2px solid var(--blue);outline-offset:-1px}
+.fl.bad input,.fl.bad select{border-color:var(--red);background:var(--red-s)}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600}
+.chk input{width:18px;height:18px}
+/* 사진 칸 */
+.phs{display:flex;gap:10px;flex-wrap:wrap}
+.pt{position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.pt img{width:100%;height:100%;object-fit:cover;display:block}
+.pt button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-weight:800;line-height:26px}
+.pt.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--sub);cursor:pointer;border-style:dashed}
+.pt.add small{font-size:12px}
+.pt.add input{display:none}
+
+/* 등록·수정 창 */
+.sheet{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;justify-content:center;align-items:flex-start;padding:30px 16px;overflow-y:auto;z-index:20}
+.sheet .box{background:#fff;border-radius:18px;width:100%;max-width:780px;padding:22px}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sheet .hd h2{font-size:19px;font-weight:800}
+.sheet .ft{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+
+/* 로그인 */
+.login{max-width:380px;margin:60px auto}
+.login .card{padding:26px}
+.login h2{font-size:22px;font-weight:800;margin-bottom:4px}
+
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:30;max-width:90%;text-align:center}
+
+@media (max-width:760px){
+  .kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two,.frm{grid-template-columns:minmax(0,1fr)}
+  .row{grid-template-columns:56px minmax(0,1fr)}
+  .row .th{width:56px;height:56px}
+  .row .ac{grid-column:1/-1;justify-content:flex-start}
+  .top h1{display:none}
+  .search{min-width:0;flex:1}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><div class="in">
+    <img src="data:image/webp;base64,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" alt="재고119"><h1>관리자</h1><span class="sp"></span>
+    <a href="./" target="_blank" rel="noopener">사이트 보기</a>
+    <button data-act="lock" id="lockBtn" hidden>잠그기</button>
+  </div></header>
+  <nav class="tabs" id="tabs" hidden><div class="in"></div></nav>
+  <main id="main"></main>
+</div>
+<div id="sheet"></div>
+<div id="toast" hidden></div>
+
+<script>
+'use strict';
+/* =========================================================
+ * 1. 설정 — 공개 키만. service_role·Secret 키는 절대 넣지 않기
+ * ========================================================= */
+const CONFIG = {
+  server: { url: 'https://oguqfdjlupweropledji.supabase.co', key: 'sb_publishable_6HQaYZ2mt8uNKmjUZCd42w_EISLoiod', bucket: 'photos' },
+  defaultTel: '010-5834-7784',   /* 새 글 연락처 칸에 미리 넣어 둘 번호 (바꿔 써도 됨) */
+  maxPhotos: 3
+};
+
+/* =========================================================
+ * 2. 앱과 같은 목록 (품목·상태·지역)
+ * ========================================================= */
+const CATS = [
+  { id: 'food', n: '식품·음료', i: 'k_food' }, { id: 'life', n: '생활·주방', i: 'k_life' }, { id: 'cloth', n: '의류·잡화', i: 'k_cloth' },
+  { id: 'beauty', n: '화장품', i: 'k_beauty' }, { id: 'elec', n: '전자·가전', i: 'k_elec' }, { id: 'pack', n: '포장·물류', i: 'k_pack' },
+  { id: 'parts', n: '산업·부품', i: 'k_parts' }, { id: 'office', n: '사무·가구', i: 'k_office' }, { id: 'build', n: '건축자재', i: 'k_build' },
+  { id: 'farm', n: '농수산물', i: 'k_farm' }, { id: 'refurb', n: '반품·리퍼', i: 'k_refurb' }, { id: 'other', n: '기타', i: 'k_other' }
+];
+const ANY_CATS = [
+  { id: 'a_lux', n: '명품·잡화', i: 'k_bag' }, { id: 'a_watch', n: '시계·주얼리', i: 'k_watch' }, { id: 'a_digi', n: '디지털·가전', i: 'k_elec' },
+  { id: 'a_coll', n: '수집·골동', i: 'k_coll' }, { id: 'a_hobby', n: '취미·레저', i: 'k_hobby' }, { id: 'a_home', n: '가구·생활', i: 'k_office' },
+  { id: 'a_fash', n: '의류·신발', i: 'k_cloth' }, { id: 'a_etc', n: '기타', i: 'k_other' }
+];
+const CONDS = ['새 상품', '유통기한 임박', 'B급·흠집', '반품·리퍼', '중고'];
+const ANY_CONDS = ['새 상품', '거의 새것', '사용감 있음', '흠집 있음', '고장·부품용'];
+const UNITS = ['전체 일괄', '개당', '박스당', 'kg당', '톤당'];
+const UNTILS = ['급해요 (3일 안)', '이번 주', '이번 달', '상시'];
+const SIDO = [
+  { k: 'seoul', n: '서울특별시', s: '서울', gu: ['강남구', '강동구', '강북구', '강서구', '관악구', '광진구', '구로구', '금천구', '노원구', '도봉구', '동대문구', '동작구', '마포구', '서대문구', '서초구', '성동구', '성북구', '송파구', '양천구', '영등포구', '용산구', '은평구', '종로구', '중구', '중랑구'] },
+  { k: 'gg_s', n: '경기도 남부권', s: '경기 남부', gu: ['수원시', '성남시', '용인시', '안양시', '안산시', '화성시', '평택시', '부천시', '광명시', '시흥시', '군포시', '의왕시', '과천시', '오산시', '이천시', '안성시', '하남시', '광주시', '여주시', '양평군', '김포시'] },
+  { k: 'gg_n', n: '경기도 북부권', s: '경기 북부', gu: ['고양시', '남양주시', '파주시', '의정부시', '양주시', '구리시', '포천시', '동두천시', '가평군', '연천군'] },
+  { k: 'busan', n: '부산광역시', s: '부산', ex: '해운대구' },
+  { k: 'incheon', n: '인천광역시', s: '인천', ex: '남동구' },
+  { k: 'daegu', n: '대구광역시', s: '대구', ex: '수성구' },
+  { k: 'gwangju', n: '광주광역시', s: '광주', ex: '북구' },
+  { k: 'daejeon', n: '대전광역시', s: '대전', ex: '유성구' },
+  { k: 'ulsan', n: '울산광역시', s: '울산', ex: '남구' },
+  { k: 'sejong', n: '세종특별자치시', s: '세종', ex: '조치원읍' },
+  { k: 'gangwon', n: '강원특별자치도', s: '강원', ex: '원주시' },
+  { k: 'jeju', n: '제주특별자치도', s: '제주', ex: '제주시' },
+  { k: 'chungbuk', n: '충청북도', s: '충북', ex: '청주시' },
+  { k: 'chungnam', n: '충청남도', s: '충남', ex: '천안시' },
+  { k: 'jeonbuk', n: '전라북도', s: '전북', ex: '전주시' },
+  { k: 'jeonnam', n: '전라남도', s: '전남', ex: '순천시' },
+  { k: 'gyeongbuk', n: '경상북도', s: '경북', ex: '포항시' },
+  { k: 'gyeongnam', n: '경상남도', s: '경남', ex: '창원시' }
+];
+const sidoBy = k => SIDO.find(x => x.k === k);
+const AU_DAYS = [['1', '1일'], ['3', '3일'], ['7', '7일']];
+const TYPES = [['sell', '팔아요'], ['buy', '삽니다'], ['auction', '경매']];
+const catName = id => (CATS.concat(ANY_CATS).find(c => c.id === id) || { n: id }).n;
+
+/* =========================================================
+ * 3. 도우미
+ * ========================================================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const won = n => (+n || 0).toLocaleString('ko-KR') + '원';
+const day = t => t ? new Date(+t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+const telOk = t => /^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(String(t || '').trim());
+const num = v => +String(v || '').replace(/[^\d]/g, '') || 0;
+const photoSrc = p => { p = String(p || ''); return p.startsWith('data:') ? p : `${CONFIG.server.url}/storage/v1/object/public/${CONFIG.server.bucket}/${p}`; };
+const place = x => x.sido === 'all' ? '전국' : `${(sidoBy(x.sido) || {}).s || ''}${x.gu ? ' ' + x.gu : ''}`;
+const priceText = x => x.type === 'buy' ? (x.budget || '협의') : x.type === 'auction' ? `시작 ${won(x.start)}${x.now ? ' · 즉시 ' + won(x.now) : ''}` : x.price ? `${won(x.price)}${x.unit && x.unit !== '전체 일괄' ? ' / ' + x.unit.replace('당', '') : ''}` : '가격 협의';
+let toastT;
+const toast = m => { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); };
+
+/* 사진 줄이기: 가로세로 900px 이하 JPEG */
+const shrink = file => new Promise(res => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => {
+  const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.72)); }; im.onerror = () => res(''); im.src = r.result; }; r.onerror = () => res(''); r.readAsDataURL(file); });
+
+/* =========================================================
+ * 4. 서버 호출 (Supabase 함수 + 사진 보관함)
+ * ========================================================= */
+const Api = {
+  async rpc(fn, args = {}) {
+    let res;
+    try {
+      res = await fetch(`${CONFIG.server.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: CONFIG.server.key, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+    } catch (e) { throw new Error('인터넷 연결을 확인해 주세요'); }
+    const txt = await res.text(); let data = null;
+    try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+    if (!res.ok) {
+      if (data && data.code === 'PGRST202') throw new Error('서버 SQL을 먼저 실행해 주세요');
+      throw new Error(data && data.code === 'P0001' && data.message ? data.message : '잠시 후 다시 해 주세요');
+    }
+    return data;
+  },
+  admin(fn, args = {}) { return this.rpc(fn, Object.assign({ p_pin: S.pin }, args)); },
+  async upload(dataUrl) {
+    const blob = await (await fetch(dataUrl)).blob();
+    const d = new Date(), path = `items/${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.jpg`;
+    const send = withAuth => fetch(`${CONFIG.server.url}/storage/v1/object/${CONFIG.server.bucket}/${path}`, { method: 'POST', body: blob,
+      headers: Object.assign({ apikey: CONFIG.server.key, 'Content-Type': blob.type || 'image/jpeg' }, withAuth ? { Authorization: 'Bearer ' + CONFIG.server.key } : {}) });
+    let res;
+    try { res = await send(false); if (!res.ok) res = await send(true); } catch (e) { throw new Error('인터넷 연결을 확인해 주세요'); }
+    if (!res.ok) throw new Error('사진을 올리지 못했어요');
+    return path;
+  },
+  async uploadAll(list) { const out = []; for (const p of list) out.push(p.startsWith('data:') ? await this.upload(p) : p); return out; }
+};
+
+/* =========================================================
+ * 5. 상태
+ * ========================================================= */
+const S = { pin: '', tab: 'dash', dash: null, items: [], ty: '', st: '', q: '', ph: [] };
+const busy = async (el, fn, label) => {
+  if (el.dataset.busy) return; el.dataset.busy = '1';
+  const btn = el.tagName === 'FORM' ? el.querySelector('button[type=submit]') : el, old = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; if (label) btn.textContent = label; }
+  try { await fn(); } catch (e) { toast(e.message || '잠시 후 다시 해 주세요'); } finally { delete el.dataset.busy; if (btn && btn.isConnected) { btn.disabled = false; btn.innerHTML = old; } }
+};
+
+/* =========================================================
+ * 6. 화면
+ * ========================================================= */
+const TABS = [['dash', '한눈에'], ['items', '글 관리'], ['inbox', '신고·알림'], ['set', '설정']];
+const V = {};
+const ICONS = { plus: '<path d="M12 5v14M5 12h14"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>' };
+const ico = k => `<svg class="ico" viewBox="0 0 24 24">${ICONS[k] || ''}</svg>`;
+
+V.login = () => `<div class="login"><div class="card">
+  <h2>재고119 관리자</h2><p class="note" style="margin-bottom:18px">관리자 비밀번호를 넣어 주세요</p>
+  <form data-form="login" novalidate>
+    <label class="fl"><b>비밀번호</b><input name="pin" type="password" autocomplete="current-password" autofocus></label>
+    <button class="btn pri" type="submit" style="width:100%;margin-top:14px">들어가기</button>
+  </form></div></div>`;
+
+const newBtns = () => `<button class="btn org" data-act="newItem" data-k="sell">${ico('plus')}팔아요 등록</button><button class="btn pri" data-act="newItem" data-k="buy">${ico('plus')}삽니다 등록</button><button class="btn vi" data-act="newItem" data-k="auction">${ico('plus')}경매 등록</button>`;
+
+V.dash = () => { const d = S.dash || {};
+  return `<div class="pg">
+  <div class="kpi"><div><b>${d.sell ?? '-'}</b><small>팔아요 게시 중</small></div><div><b>${d.buy ?? '-'}</b><small>삽니다 게시 중</small></div>
+    <div><b>${d.auction ?? '-'}</b><small>진행 중 경매</small></div><div><b>${d.queued ?? '-'}</b><small>보낼 문자 (대기)</small></div></div>
+  <div class="bar">${newBtns()}</div>
+  <div class="two">
+    <div class="card"><h2 class="h2">최근 알림 (문자 연결 전엔 대기)</h2>
+      <div class="log">${(d.sent || []).slice(0, 8).map(x => `<div><b>${esc(x.to)}</b> · ${x.st === 'sent' ? '보냄' : x.st === 'failed' ? '실패' : '대기'} · ${esc(x.msg)}</div>`).join('') || '<div>아직 알림이 없어요</div>'}</div></div>
+    <div class="card"><h2 class="h2">최근 신고</h2>
+      <div class="log">${(d.reports || []).slice(0, 8).map(r => `<div><b>${esc(r.t)}</b> · ${day(r.at)}</div>`).join('') || '<div>들어온 신고가 없어요</div>'}</div></div>
+  </div></div>`; };
+
+const typeBdg = x => x.type === 'sell' ? '<span class="bdg o">팔아요</span>' : x.type === 'buy' ? '<span class="bdg b">삽니다</span>' : `<span class="bdg v">${x.who === 'anyone' ? '누구나 경매' : '경매'}</span>`;
+const stBdg = x => x.type === 'auction' && x.ended ? (x.st === 'sold' || (x.bids || []).length ? '<span class="bdg">낙찰</span>' : '<span class="bdg a">유찰</span>')
+  : x.st === 'live' ? '<span class="bdg g">게시 중</span>' : '<span class="bdg">거래 완료</span>';
+V.items = () => { const pill = (k, n, key) => `<button data-act="flt" data-f="${key}" data-k="${k}" class="${S[key] === k ? 'on' : ''}">${n}</button>`;
+  return `<div class="pg">
+  <div class="bar">${newBtns()}</div>
+  <div class="bar"><div class="pills">${pill('', '전체', 'ty')}${TYPES.map(([k, n]) => pill(k, n, 'ty')).join('')}</div>
+    <div class="pills">${pill('', '모든 상태', 'st')}${pill('live', '게시 중', 'st')}${pill('closed', '거래 완료', 'st')}${pill('sold', '낙찰', 'st')}</div><span class="sp"></span>
+    <input class="search" id="q" placeholder="제목·업체·지역·전화 검색" value="${esc(S.q)}"></div>
+  <div class="rows">${S.items.map(x => `<div class="row${x.st === 'live' && !x.ended ? '' : ' off'}">
+    <span class="th"${(x.ph || [])[0] ? ` style="background-image:url('${esc(photoSrc(x.ph[0]))}')"` : ''}>${(x.ph || []).length ? '' : '사진 없음'}</span>
+    <div><div class="tg">${typeBdg(x)}${stBdg(x)}${x.urgent ? '<span class="bdg r">급매</span>' : ''}<span class="bdg">${esc(catName(x.cat))}</span>${(x.ph || []).length > 1 ? `<span class="bdg">사진 ${x.ph.length}</span>` : ''}${x.reports ? `<span class="bdg r">신고 ${x.reports}</span>` : ''}</div>
+      <h3>${esc(x.t)}</h3>
+      <p class="mt">${esc(priceText(x))} · ${esc(x.qty)} · ${esc(place(x))} · ${esc(x.co)} · ${esc(x.tel)} · ${day(x.at)}${x.type === 'auction' ? ` · 입찰 ${(x.bids || []).length}회` : ''}</p></div>
+    <div class="ac"><button class="btn sm line" data-act="editItem" data-id="${x.id}">수정</button>
+      ${x.type === 'auction' ? `<button class="btn sm line" data-act="bids" data-id="${x.id}">입찰 보기</button>` : ''}
+      ${x.st === 'live' && !x.ended ? `<button class="btn sm gry" data-act="setItem" data-st="closed" data-id="${x.id}">${x.type === 'auction' ? '경매 내리기' : '거래 완료'}</button>` : `<button class="btn sm gry" data-act="setItem" data-st="live" data-id="${x.id}">다시 게시</button>`}
+      <button class="btn sm dng" data-act="delItem" data-id="${x.id}">삭제</button></div></div>`).join('') || '<div class="emp">글이 없어요</div>'}</div>
+  <p class="note" style="margin-top:12px">다시 게시하면 맨 위로 올라가요. 끝난 경매를 다시 게시하면 3일 경매가 새로 시작돼요. 삭제는 되돌릴 수 없어요.</p></div>`; };
+
+V.inbox = () => { const d = S.dash || {};
+  return `<div class="pg"><div class="two">
+  <div class="card"><h2 class="h2">허위·불법 글 신고</h2>
+    <div class="log">${(d.reports || []).map(r => `<div><b>${esc(r.t)}</b> · ${esc(r.tel)} · ${day(r.at)} <button class="btn sm line" data-act="findItem" data-id="${esc(r.item)}" style="margin-left:6px">글 보기</button></div>`).join('') || '<div>들어온 신고가 없어요</div>'}</div></div>
+  <div class="card"><h2 class="h2">최근 알림 (문자 연결 전엔 대기)</h2>
+    <div class="log">${(d.sent || []).map(x => `<div><b>${esc(x.to)}</b> · ${x.st === 'sent' ? '보냄' : x.st === 'failed' ? '실패' : '대기'} · ${esc(x.msg)} · ${day(x.at)}</div>`).join('') || '<div>아직 알림이 없어요</div>'}</div></div>
+  </div></div>`; };
+
+V.set = () => `<div class="pg"><div class="card" style="max-width:480px">
+  <h2 class="h2">관리자 비밀번호 바꾸기</h2>
+  <form data-form="pin" novalidate style="display:flex;flex-direction:column;gap:12px">
+    <label class="fl"><b>지금 비밀번호</b><input name="now" type="password" autocomplete="current-password"></label>
+    <label class="fl"><b>새 비밀번호 (6자리 이상)</b><input name="next" type="password" autocomplete="new-password"></label>
+    <label class="fl"><b>새 비밀번호 한 번 더</b><input name="again" type="password" autocomplete="new-password"></label>
+    <button class="btn pri" type="submit">바꾸기</button>
+  </form><p class="note" style="margin-top:12px">아이디·생일·전화번호와 상관없는 번호로 정해 주세요.</p></div></div>`;
+
+/* 글 등록·수정 창 (종류에 따라 칸이 바뀜) */
+const opt = (list, v) => list.map(x => { const [val, n] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(val)}"${String(val) === String(v ?? '') ? ' selected' : ''}>${esc(n)}</option>`; }).join('');
+const phBox = () => `${S.ph.map((p, i) => `<span class="pt"><img src="${esc(photoSrc(p))}" alt=""><button type="button" data-act="phDel" data-i="${i}" aria-label="사진 빼기">×</button></span>`).join('')}${S.ph.length < CONFIG.maxPhotos ? `<label class="pt add">${ico('cam')}<small>사진 ${S.ph.length}/${CONFIG.maxPhotos}</small><input type="file" accept="image/*" multiple data-ph></label>` : ''}`;
+const typeFields = (ty, x = {}) => {
+  const any = ty === 'auction' && x.who === 'anyone';
+  const cats = any ? ANY_CATS : CATS, conds = any ? ANY_CONDS : CONDS;
+  const head = `${ty === 'auction' ? `<label class="fl"><b>누가 올리나요</b><select name="who" data-chg="who">${opt([['biz', '업체 재고'], ['anyone', '개인 물건 (누구나)']], x.who || 'biz')}</select></label>` : ''}
+    <label class="fl"><b>품목<em>*</em></b><select name="cat"><option value="">선택</option>${opt(cats.map(c => [c.id, c.n]), x.cat)}</select></label>`;
+  if (ty === 'sell') return head + `
+    <label class="fl"><b>상태<em>*</em></b><select name="cond">${opt(conds, x.cond || conds[0])}</select></label>
+    <label class="fl"><b>가격(원)<small>비우면 가격 협의</small></b><input name="price" inputmode="numeric" data-money value="${x.price ? (+x.price).toLocaleString('ko-KR') : ''}"></label>
+    <label class="fl"><b>가격 기준</b><select name="unit">${opt(UNITS, x.unit || '개당')}</select></label>`;
+  if (ty === 'buy') return head + `
+    <label class="fl"><b>희망 가격<small>비우면 협의</small></b><input name="budget" maxlength="30" value="${esc(x.budget && x.budget !== '협의' ? x.budget : '')}" placeholder="예) 장당 400원 이하"></label>
+    <label class="fl"><b>언제까지<em>*</em></b><select name="until">${opt(UNTILS, x.until || '이번 주')}</select></label>`;
+  return head + `
+    <label class="fl"><b>상태<em>*</em></b><select name="cond">${opt(conds, x.cond || conds[0])}</select></label>
+    <label class="fl"><b>시작가(원)<em>*</em></b><input name="start" inputmode="numeric" data-money value="${x.start ? (+x.start).toLocaleString('ko-KR') : ''}"></label>
+    <label class="fl"><b>즉시구매가<small>선택</small></b><input name="now" inputmode="numeric" data-money value="${x.now ? (+x.now).toLocaleString('ko-KR') : ''}"></label>
+    <label class="fl"><b>경매 기간</b><select name="days">${opt(AU_DAYS, '3')}</select></label>
+    ${x.id ? '<label class="chk fl w"><input type="checkbox" name="restart" value="1">경매 기간을 오늘부터 새로 시작 (체크 안 하면 원래 마감 시간 유지)</label>' : ''}`;
+};
+const itemSheet = (ty, x = {}) => { const isNew = !x.id; S.ph = (x.ph || []).slice();
+  return `<div class="sheet" data-act="sheetBg"><div class="box">
+  <div class="hd"><h2>${isNew ? (TYPES.find(t => t[0] === ty) || [])[1] + ' 등록' : '글 수정'}</h2><button class="btn sm gry" data-act="closeSheet">닫기</button></div>
+  <form class="frm" data-form="item" novalidate><input type="hidden" name="id" value="${esc(x.id || '')}"><input type="hidden" name="type" value="${ty}">
+    <label class="fl w"><b>제목<em>*</em></b><input name="t" maxlength="40" value="${esc(x.t || '')}" placeholder="${ty === 'buy' ? '예) 포장박스 대량 구매' : '예) 컵라면 유통기한 임박 300박스'}"></label>
+    <div class="fl w"><b>사진<small>최대 ${CONFIG.maxPhotos}장 · 자동으로 줄여서 올려요</small></b><div class="phs" id="phs">${phBox()}</div></div>
+    <div class="frm fl w" id="tyBox" style="gap:14px 16px">${typeFields(ty, x)}</div>
+    <label class="fl"><b>수량<em>*</em></b><input name="qty" maxlength="30" value="${esc(x.qty || (ty === 'auction' && x.who === 'anyone' ? '1개' : ''))}" placeholder="예) 300박스, 5톤"></label>
+    <label class="fl"><b>시·도<em>*</em></b><select name="sido">${ty === 'buy' ? '' : '<option value="">선택</option>'}${ty === 'buy' ? `<option value="all"${x.sido === 'all' || !x.sido ? ' selected' : ''}>전국 어디든</option>` : ''}${opt(SIDO.map(o => [o.k, o.n]), x.sido)}</select></label>
+    <label class="fl"><b>구·시</b><input name="gu" maxlength="20" value="${esc(x.gu || '')}" placeholder="예) 화성시"></label>
+    <label class="fl"><b>업체·이름<em>*</em></b><input name="co" maxlength="30" value="${esc(x.co || '')}" placeholder="예) ○○유통"></label>
+    <label class="fl"><b>연락처<em>*</em><small>'전화하기'가 이 번호로 걸려요</small></b><input name="tel" type="tel" maxlength="13" value="${esc(x.tel || CONFIG.defaultTel)}"></label>
+    <label class="fl w"><b>자세한 설명</b><textarea name="memo" maxlength="2000" placeholder="줄바꿈 그대로 보여요">${esc(x.memo || '')}</textarea></label>
+    <label class="chk fl w"><input type="checkbox" name="urgent" value="1"${x.urgent ? ' checked' : ''}>급매로 맨 위·오늘의 급매에 보이기</label>
+    ${isNew ? '<label class="chk fl w"><input type="checkbox" name="notify" value="1" checked>저장하면 맞는 상대에게 알림 보내기</label>' : ''}
+    <div class="ft fl w"><button class="btn gry" type="button" data-act="closeSheet">취소</button><button class="btn pri" type="submit">${isNew ? '올리기' : '수정 저장'}</button></div>
+  </form></div></div>`; };
+
+const bidsSheet = (x, list) => `<div class="sheet" data-act="sheetBg"><div class="box">
+  <div class="hd"><h2>입찰 기록 · ${esc(x.t)}</h2><button class="btn sm gry" data-act="closeSheet">닫기</button></div>
+  <div class="log">${list.map((b, i) => `<div style="display:flex;justify-content:space-between;gap:10px"><span>${i === 0 ? '🥇 ' : ''}<b>${esc(b.co)}</b> · <a href="tel:${esc(b.tel)}" style="color:var(--blue)">${esc(b.tel)}</a> · ${day(b.at)}</span><b>${won(b.amt)}</b></div>`).join('') || '<div>아직 입찰이 없어요</div>'}</div>
+  <p class="note" style="margin-top:12px">입찰자 연락처는 관리자만 볼 수 있어요. 낙찰자와 판매자를 연결해 주세요.</p></div></div>`;
+
+/* =========================================================
+ * 7. 그리기
+ * ========================================================= */
+function render() {
+  const on = !!S.pin;
+  $('tabs').hidden = !on; $('lockBtn').hidden = !on;
+  if (!on) { $('main').innerHTML = V.login(); return; }
+  const n = (S.dash && S.dash.reports || []).length;
+  $('tabs').firstElementChild.innerHTML = TABS.map(([k, t]) => `<button data-act="tab" data-k="${k}" class="${S.tab === k ? 'on' : ''}">${t}${k === 'inbox' && n ? `<em>${n}</em>` : ''}</button>`).join('');
+  const y = $('main').scrollTop; $('main').innerHTML = V[S.tab](); $('main').scrollTop = y;
+}
+const go = tab => { S.tab = tab; history.replaceState(null, '', '#' + tab); load(); };
+async function load() {
+  render();
+  try {
+    if (S.tab === 'dash' || S.tab === 'inbox') S.dash = await Api.admin('admin_dash');
+    if (S.tab === 'items') S.items = await Api.admin('admin_items', { p_type: S.ty, p_st: S.st, p_q: S.q });
+    render();
+  } catch (e) { toast(e.message); }
+}
+
+/* =========================================================
+ * 8. 버튼 동작
+ * ========================================================= */
+const closeSheet = () => { $('sheet').innerHTML = ''; S.ph = []; };
+const A = {
+  tab: b => go(b.dataset.k),
+  lock: () => { S.pin = ''; S.dash = null; S.items = []; closeSheet(); render(); },
+  flt: b => { S[b.dataset.f] = b.dataset.k; load(); },
+  newItem: b => { $('sheet').innerHTML = itemSheet(b.dataset.k); },
+  editItem: b => { const x = S.items.find(i => i.id === b.dataset.id); if (x) $('sheet').innerHTML = itemSheet(x.type, x); },
+  bids: b => { const x = S.items.find(i => i.id === b.dataset.id); if (!x) return;
+    busy(b, async () => { $('sheet').innerHTML = bidsSheet(x, await Api.admin('admin_bids', { p_id: +x.id })); }); },
+  closeSheet,
+  sheetBg: (b, e) => { if (e.target === b) closeSheet(); },
+  phDel: b => { S.ph.splice(+b.dataset.i, 1); $('phs').innerHTML = phBox(); },
+  setItem: b => { const live = b.dataset.st === 'live'; if (!confirm(live ? '이 글을 다시 게시할까요?' : '이 글을 목록에서 내릴까요?')) return;
+    busy(b, async () => { await Api.admin('admin_set_item', { p_id: +b.dataset.id, p_st: b.dataset.st }); toast(live ? '다시 게시했어요' : '내렸어요'); await load(); }); },
+  delItem: b => { if (!confirm('이 글을 완전히 삭제할까요? 되돌릴 수 없어요.')) return;
+    busy(b, async () => { await Api.admin('admin_delete_item', { p_id: +b.dataset.id }); toast('삭제했어요'); await load(); }); },
+  findItem: b => { S.q = ''; S.ty = ''; S.st = ''; go('items'); setTimeout(() => { const x = S.items.find(i => i.id === b.dataset.id); if (x) $('sheet').innerHTML = itemSheet(x.type, x); }, 700); }
+};
+
+/* =========================================================
+ * 9. 입력 처리
+ * ========================================================= */
+const need = (f, names) => { let bad = 0; f.querySelectorAll('.fl.bad').forEach(x => x.classList.remove('bad'));
+  names.forEach(n => { const el = f.elements[n]; if (el && !String(el.value || '').trim()) { el.closest('.fl').classList.add('bad'); bad++; } });
+  if (bad) toast('빨간 칸을 채워 주세요'); return !bad; };
+const FORMS = {
+  login: f => { const pin = f.pin.value.trim(); if (!pin) return;
+    busy(f, async () => { if (!await Api.rpc('admin_login', { p_pin: pin })) { toast('비밀번호가 맞지 않아요'); return; } S.pin = pin; go(location.hash.slice(1) || 'dash'); }); },
+  item: f => { const ty = f.type.value, v = k => (f.elements[k] ? String(f.elements[k].value || '').trim() : '');
+    if (!need(f, ['t', 'cat', 'qty', 'sido', 'co', 'tel'].concat(ty === 'auction' ? ['start'] : ty === 'buy' ? ['until'] : ['cond']))) return;
+    if (!telOk(v('tel'))) { f.tel.closest('.fl').classList.add('bad'); toast('연락처를 확인해 주세요'); return; }
+    if (ty === 'auction' && num(v('now')) && num(v('now')) <= num(v('start'))) { f.now.closest('.fl').classList.add('bad'); toast('즉시구매가는 시작가보다 높아야 해요'); return; }
+    const p = { id: v('id'), type: ty, who: v('who') || 'biz', cat: v('cat'), t: v('t'), qty: v('qty'), price: num(v('price')), unit: v('unit'), cond: v('cond'),
+      budget: v('budget') || (ty === 'buy' ? '협의' : ''), until: v('until'), start: num(v('start')), now: num(v('now')), days: +v('days') || 3,
+      keep_end: !(f.elements.restart && f.elements.restart.checked), sido: v('sido'), gu: v('gu'), co: v('co'), tel: v('tel'), memo: v('memo'),
+      urgent: f.urgent.checked, notify: f.notify ? f.notify.checked : false };
+    busy(f, async () => { p.ph = await Api.uploadAll(S.ph); const r = await Api.admin('admin_save_item', { p });
+      closeSheet(); toast(p.id ? '수정했어요' : `올렸어요${p.notify ? ` · 맞는 상대 ${r.sent}곳에 알림` : ''}`); if (S.tab !== 'items') go('items'); else await load(); },
+      S.ph.some(x => x.startsWith('data:')) ? '사진 올리는 중…' : ''); },
+  pin: f => { const now = f.now.value.trim(), next = f.next.value.trim();
+    if (!now || !next) { toast('칸을 모두 채워 주세요'); return; }
+    if (next !== f.again.value.trim()) { toast('새 비밀번호가 서로 달라요'); return; }
+    busy(f, async () => { await Api.rpc('admin_change_pin', { p_pin: now, p_new: next }); S.pin = next; f.reset(); toast('비밀번호를 바꿨어요. 다음부터 새 비밀번호로 들어오세요'); }); }
+};
+
+/* =========================================================
+ * 10. 이벤트 연결
+ * ========================================================= */
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'SELECT') return; if (A[b.dataset.act]) A[b.dataset.act](b, e); });
+document.addEventListener('submit', e => { const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault(); FORMS[f.dataset.form](f); });
+document.addEventListener('change', async e => { const t = e.target;
+  if (t.matches('[data-ph]')) { for (const file of [...t.files].slice(0, CONFIG.maxPhotos - S.ph.length)) { const d = await shrink(file); if (d) S.ph.push(d); } $('phs').innerHTML = phBox(); }
+  if (t.dataset.chg === 'who') { const f = t.form, keep = { id: f.id.value, who: t.value, cat: '', cond: '', start: num(f.start && f.start.value), now: num(f.now && f.now.value) }; $('tyBox').innerHTML = typeFields('auction', keep); }
+});
+document.addEventListener('input', e => { const t = e.target; if (t.hasAttribute('data-money')) { const n = num(t.value); t.value = n ? n.toLocaleString('ko-KR') : ''; } });
+let qT;
+document.addEventListener('keyup', e => { if (e.target.id !== 'q') return; const v = e.target.value; clearTimeout(qT);
+  qT = setTimeout(async () => { S.q = v; await load(); const el = $('q'); if (el) { el.focus(); el.setSelectionRange(v.length, v.length); } }, 400); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+/* =========================================================
+ * 11. 시작
+ * ========================================================= */
+render();
+</script>
+</body>
+</html>
